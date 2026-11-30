@@ -2,7 +2,7 @@
 // Leaderboard settings: paste your Supabase project URL and publishable (or "anon public") key here.
 // Both are meant to be public. Never put the secret / service_role key in this file.
 const SUPABASE_URL = '';
-const SUPABASE_KEY = '';
+const SUPABASE_KEY = 'sb_publishable_riJj_RTUENYG5V0tKGY68Q_fzjld8qX';
 
 (() => {
   const APP_URL = 'https://shahyd505-commits.github.io/moss-snake/';
