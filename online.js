@@ -162,7 +162,7 @@ const SUPABASE_KEY = 'sb_publishable_riJj_RTUENYG5V0tKGY68Q_fzjld8qX';
       store.del('moss-pending');
       return res;
     } catch (err) {
-      if (/unknown_player/.test(err.message)) { store.del('moss-pending'); }
+      if (/unknown_player/.test(err.message)) { player = null; store.del('moss-player'); showPlayer(); askName(); }
       return null;
     }
   }
@@ -229,4 +229,5 @@ const SUPABASE_KEY = 'sb_publishable_riJj_RTUENYG5V0tKGY68Q_fzjld8qX';
   if (!player) askName();
   else flushPending();
   window.addEventListener('online', flushPending);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) flushPending(); });
 })();

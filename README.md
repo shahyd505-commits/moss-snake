@@ -38,5 +38,5 @@ The **Share** button in the app shows a QR code (`icons/qr.svg`) and copies the 
 Pasting the link into chat apps shows a preview card (`og.png`).
 
 ## Updating
-After changing any file, change `CACHE = 'moss-snake-v1'` in `sw.js` to `v2`, `v3`…
-so installed copies pick up the new version.
+The app fetches fresh files whenever it is online, so changes reach players on their next open.
+
