@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="description" content="A snake game on a wrap-around board where trees and stone walls sprout every 10 apples.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Moss Snake">
+<meta property="og:title" content="Moss Snake">
+<meta property="og:description" content="Eat apples, dodge trees and top the leaderboard. Free, and installs on your phone.">
+<meta property="og:url" content="https://shahyd505-commits.github.io/moss-snake/">
+<meta property="og:image" content="https://shahyd505-commits.github.io/moss-snake/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Moss Snake app icon: a green snake and a red apple">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Moss Snake">
+<meta name="twitter:description" content="Eat apples, dodge trees and top the leaderboard. Free, and installs on your phone.">
+<meta name="twitter:image" content="https://shahyd505-commits.github.io/moss-snake/og.png">
 <meta name="theme-color" content="#e9eee4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141a13" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -106,6 +119,47 @@ kbd { font-family: var(--mono); border: 1px solid var(--line); border-radius: 3p
 .pad .down { grid-column: 2; grid-row: 2; }
 .pad .right { grid-column: 3; grid-row: 2; }
 @media (pointer: coarse) { .pad { display: grid; } .keys { display: none; } }
+
+/* Toolbar, dialogs, leaderboard */
+.toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); }
+.toolbar .who { margin-right: auto; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .toolbar .who { flex-basis: 100%; } }
+.toolbar .who b { color: var(--ink); }
+.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 7px 14px; font-size: 0.8rem; }
+.ghost:hover { background: var(--panel); }
+.linkish { background: none; border: 0; padding: 0 0 0 6px; color: var(--snake); text-decoration: underline; font-size: 0.8rem; }
+dialog {
+  width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 10px; padding: 20px;
+  background: var(--bg); color: var(--ink); font-family: var(--mono);
+}
+dialog::backdrop { background: rgba(10, 16, 9, 0.55); }
+dialog h2 { font-family: var(--display); font-weight: 800; font-size: 1.6rem; margin: 0; }
+dialog p { color: var(--muted); font-size: 0.82rem; line-height: 1.5; margin: 0; }
+.dlg { display: flex; flex-direction: column; gap: 12px; }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dlg label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.dlg input {
+  font: 600 1.05rem var(--mono); padding: 10px 12px; border-radius: 6px;
+  border: 2px solid var(--line); background: var(--panel); color: var(--ink); width: 100%; box-sizing: border-box;
+  -webkit-user-select: text; user-select: text;
+}
+.dlg input:focus { outline: none; border-color: var(--snake); }
+.hint[data-kind="good"] { color: var(--snake); }
+.hint[data-kind="bad"] { color: var(--food); }
+.row { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+button:disabled { opacity: 0.45; cursor: default; }
+.qr { width: min(240px, 70vw); aspect-ratio: 1; max-width: 100%; align-self: center; border-radius: 8px; background: #fff; padding: 8px; box-sizing: border-box; }
+.url { font-size: 0.78rem; overflow-wrap: anywhere; color: var(--ink); background: var(--panel); padding: 8px 10px; border-radius: 6px; -webkit-user-select: all; user-select: all; }
+.board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums; }
+.board-list li { display: grid; grid-template-columns: 2.6em 1fr auto; gap: 8px; padding: 7px 10px; border-radius: 6px; align-items: baseline; }
+.board-list li:nth-child(odd) { background: var(--panel); }
+.board-list li.me { background: var(--snake); color: var(--bg); }
+.board-list .rank { color: inherit; opacity: 0.7; }
+.board-list .who { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.board-list .pts { font-weight: 600; }
+#lbMe:not(:empty) { border-top: 1px dashed var(--line); padding-top: 6px; }
+.lb-scroll { overflow-y: auto; max-height: 55dvh; }
 </style>
 
 </head>
@@ -119,6 +173,12 @@ kbd { font-family: var(--mono); border: 1px solid var(--line); border-radius: 3p
       <div class="stat"><span>Best</span><b id="best">0</b></div>
     </div>
   </header>
+
+  <div class="toolbar">
+    <span class="who online-only" hidden>Playing as <b id="playerName">…</b><button type="button" class="linkish" id="changeName">Pick a name</button></span>
+    <button type="button" class="ghost online-only" id="lbBtn" hidden>Leaderboard</button>
+    <button type="button" class="ghost" id="shareBtn">Share</button>
+  </div>
 
   <div class="board" id="board">
     <canvas id="c" aria-label="Snake game board"></canvas>
@@ -266,6 +326,7 @@ kbd { font-family: var(--mono); border: 1px solid var(--line); border-radius: 3p
       try { localStorage.setItem('moss-snake-best', String(best)); } catch (e) {}
     }
     updateHud();
+    window.MossOnline?.runEnded(score);
   }
 
   function gameOver(byObstacle) {
@@ -504,6 +565,7 @@ kbd { font-family: var(--mono); border: 1px solid var(--line); border-radius: 3p
   // Input
   const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
   window.addEventListener('keydown', e => {
+    if (document.querySelector('dialog[open]')) return; // typing a name, reading the leaderboard
     if (KEYS[e.key]) { e.preventDefault(); turn(KEYS[e.key]); }
     else if (e.key === ' ' || e.key === 'p' || e.key === 'P') { e.preventDefault(); togglePause(); }
     else if (e.key === 'Enter' && state !== 'running') { e.preventDefault(); start(); }
@@ -528,6 +590,8 @@ kbd { font-family: var(--mono); border: 1px solid var(--line); border-radius: 3p
   new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   new ResizeObserver(resize).observe(board);
 
+  window.MossGame = { pause() { if (state === 'running') togglePause(); } };
+
   reset();
   state = 'ready';
   readColors();
@@ -535,6 +599,48 @@ kbd { font-family: var(--mono); border: 1px solid var(--line); border-radius: 3p
   requestAnimationFrame(t => { last = t; loop(t); });
 })();
 </script>
+
+<dialog id="nameDlg" aria-labelledby="nameTitle">
+  <form class="dlg" id="nameForm" novalidate>
+    <h2 id="nameTitle">Pick your name</h2>
+    <p>It shows on the shared leaderboard. Names are first come, first served: once you take one, nobody else can use it.</p>
+    <label for="nameInput">Name or nickname</label>
+    <input id="nameInput" name="nickname" maxlength="16" autocomplete="nickname" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+    <p class="hint" id="nameHint" aria-live="polite">2 to 16 characters: letters, numbers, spaces, _ . -</p>
+    <p>Your name is saved on this device. If you delete the app or clear its data, you can’t get it back.</p>
+    <div class="row">
+      <button type="button" class="ghost" id="nameLater" hidden>Play without a name for now</button>
+      <button type="submit" id="nameSave" disabled>Claim name</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="lbDlg" aria-labelledby="lbTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="lbTitle">Leaderboard</h2><button type="button" class="ghost" id="lbClose">Close</button></div>
+    <div class="lb-scroll">
+      <ol class="board-list" id="lbList"></ol>
+      <ol class="board-list" id="lbMe"></ol>
+    </div>
+    <p id="lbStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<dialog id="shareDlg" aria-labelledby="shareTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="shareTitle">Share</h2><button type="button" class="ghost" id="shareClose">Close</button></div>
+    <p>Friends can scan this with their phone camera, then install the game from their browser.</p>
+    <img class="qr" src="icons/qr.svg" alt="QR code for the Moss Snake link">
+    <div class="url" id="shareUrl">https://shahyd505-commits.github.io/moss-snake/</div>
+    <div class="row">
+      <button type="button" class="ghost" id="copyLink">Copy link</button>
+      <button type="button" id="nativeShare" hidden>Share…</button>
+    </div>
+    <p id="shareStatus" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script src="online.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

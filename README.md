@@ -22,6 +22,21 @@ The app must be served over https (both options do this) for installing to work.
 - **iPhone (Safari):** open the link → Share → Add to Home Screen.
 - **Computer (Chrome/Edge):** open the link → install icon at the right of the address bar.
 
+## Shared leaderboard (one-time setup)
+The leaderboard and player names use a free Supabase database.
+1. Create a free account and a new project at supabase.com.
+2. In the project: **SQL Editor → New query**, paste all of `supabase/schema.sql`, click **Run**.
+3. In **Project Settings → API Keys**, copy the **Project URL** and the **publishable** key
+   (older projects call it the `anon` `public` key). Never use the secret / service_role key.
+4. Put both into the top of `online.js` (`SUPABASE_URL`, `SUPABASE_KEY`).
+
+Until those are filled in, the game works as before, with no name prompt or leaderboard.
+Free Supabase projects pause after a week with no visits; reopen it from the Supabase dashboard if that happens.
+
+## Sharing
+The **Share** button in the app shows a QR code (`icons/qr.svg`) and copies the link.
+Pasting the link into chat apps shows a preview card (`og.png`).
+
 ## Updating
 After changing any file, change `CACHE = 'moss-snake-v1'` in `sw.js` to `v2`, `v3`…
 so installed copies pick up the new version.

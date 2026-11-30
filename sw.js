@@ -1,9 +1,11 @@
 // Offline support: the game's own files are stored on install; fonts are stored the first time they load.
 // Bump CACHE whenever you change any file so players get the new version.
-const CACHE = 'moss-snake-v1';
+const CACHE = 'moss-snake-v2';
 const ASSETS = [
   './',
   './index.html',
+  './online.js',
+  './icons/qr.svg',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -25,6 +27,11 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
+
+  // Leaderboard and other outside requests always go to the network; only this site and fonts are stored.
+  const url = new URL(req.url);
+  const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+  if (url.origin !== self.location.origin && !isFont) return;
 
   // Pages: try the network for updates, fall back to the stored copy offline.
   if (req.mode === 'navigate') {
