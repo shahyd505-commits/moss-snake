@@ -1,10 +1,11 @@
 // Offline support: the game's own files are stored on install; fonts are stored the first time they load.
 // Bump CACHE whenever you change any file so players get the new version.
-const CACHE = 'moss-snake-v2';
+const CACHE = 'moss-snake-v3';
 const ASSETS = [
   './',
   './index.html',
   './online.js',
+  './sound.js',
   './icons/qr.svg',
   './manifest.webmanifest',
   './icons/icon-192.png',

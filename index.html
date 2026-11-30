@@ -127,6 +127,7 @@ kbd { font-family: var(--mono); border: 1px solid var(--line); border-radius: 3p
 .toolbar .who b { color: var(--ink); }
 .ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 7px 14px; font-size: 0.8rem; }
 .ghost:hover { background: var(--panel); }
+.toggle[aria-pressed="false"] { color: var(--muted); border-style: dashed; }
 .linkish { background: none; border: 0; padding: 0 0 0 6px; color: var(--snake); text-decoration: underline; font-size: 0.8rem; }
 dialog {
   width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); box-sizing: border-box;
@@ -178,6 +179,8 @@ button:disabled { opacity: 0.45; cursor: default; }
     <span class="who online-only" hidden>Playing as <b id="playerName">…</b><button type="button" class="linkish" id="changeName">Pick a name</button></span>
     <button type="button" class="ghost online-only" id="lbBtn" hidden>Leaderboard</button>
     <button type="button" class="ghost" id="shareBtn">Share</button>
+    <button type="button" class="ghost toggle" id="musicBtn" aria-pressed="true">Music on</button>
+    <button type="button" class="ghost toggle" id="sfxBtn" aria-pressed="true">Sounds on</button>
   </div>
 
   <div class="board" id="board">
@@ -310,7 +313,8 @@ button:disabled { opacity: 0.45; cursor: default; }
       score += 10;
       burst(food);
       gulps.push(performance.now());
-      if ((score / 10) % 10 === 0) addObstacle();
+      window.MossSound?.bite();
+      if ((score / 10) % 10 === 0) { addObstacle(); window.MossSound?.levelUp(); }
       stepMs = Math.max(60, stepMs - 3);
       placeFood();
       if (!food) return win();
@@ -640,6 +644,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   </div>
 </dialog>
 
+<script src="sound.js"></script>
 <script src="online.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
